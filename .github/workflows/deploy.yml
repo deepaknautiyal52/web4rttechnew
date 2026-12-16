@@ -1,0 +1,59 @@
+name: Deploy to web4rttech.com
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch: # allows a manual run from the Actions tab
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Stop before uploading if any PHP file has a syntax error,
+      # so a typo can never take the live site down.
+      - name: Check PHP syntax
+        run: |
+          find app bootstrap config database routes -name '*.php' -print0 \
+            | xargs -0 -n1 php -l > /dev/null
+
+      # Uploads only files that changed since the last deploy and removes files
+      # deleted in git. Server-only files (.env, vendor, storage, caches) are never touched.
+      - name: Upload changed files over FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          security: loose
+          port: 21
+          local-dir: ./
+          server-dir: ./
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/node_modules/**
+            .github/**
+            .env
+            .env.*
+            vendor/**
+            storage/**
+            bootstrap/cache/**
+            tests/**
+            .htaccess
+            public/.htaccess
+
+      - name: Clear Laravel caches
+        run: |
+          curl --fail --silent --show-error --retry 2 -X POST \
+            -H "X-Deploy-Token: ${{ secrets.DEPLOY_TOKEN }}" \
+            https://web4rttech.com/api/deploy/clear-cache

@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ClientController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeployController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FinanceEntryController;
@@ -43,6 +44,9 @@ Route::get('/hello', function () {
 Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->post('/logout', [AuthController::class, 'logout']);
 Route::middleware('auth:sanctum')->put('/settings/password', [AuthController::class, 'updatePassword']);
+
+// Deploy hook: GitHub Actions calls this after an FTP deploy to clear caches.
+Route::post('/deploy/clear-cache', [DeployController::class, 'clearCache'])->middleware('throttle:5,1');
 
 // Public: anyone can submit the contact form.
 Route::post('/contacts', [ContactController::class, 'store']);

@@ -21,7 +21,7 @@ class Site
 
     public static function services(): array
     {
-        return config('site.services');
+      return config('site.services');
     }
 
     public static function servicesIn(string $categoryId): array

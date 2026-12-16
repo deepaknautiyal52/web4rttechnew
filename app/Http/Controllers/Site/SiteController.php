@@ -14,6 +14,7 @@ class SiteController extends Controller
     public function service(string $id)
     {
         $service = Site::service($id);
+      
 
         if (! $service) {
             return response()->view('pages.not-found', [
@@ -84,7 +85,6 @@ class SiteController extends Controller
         $suggest = array_diff(array_slice(array_keys($extensions), 0, 5), [$ext]);
         $domains = array_map(fn ($e) => $name.$e, array_merge([$ext], $suggest));
         $statuses = DomainChecker::check($domains);
-
         $results = [];
         foreach ($domains as $i => $domain) {
             $e = $i === 0 ? $ext : array_values($suggest)[$i - 1];
