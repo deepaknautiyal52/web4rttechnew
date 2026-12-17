@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 
 class ProjectsController extends ResourcePageController
 {
-    protected string $api = ProjectController::class;
+    protected string $api = ProjectController::class; 
 
     protected string $view = 'admin.projects';
 
